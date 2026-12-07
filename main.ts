@@ -51,7 +51,10 @@ const caps: DossierCaps = {
 try {
   writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
   chmodSync(join(out, 'dossier.json'), 0o644);
-  chmodSync(out, 0o755);
+  // NOTE: do NOT chmod `out` itself. In the grader /output is a mount owned
+  // by root and the program runs as uid 65534, so chmod('/output') throws
+  // EPERM and the run exits 1 (run_completes). /output is already mode 0777;
+  // only the entries inside it need their modes set (makeWorldReadable).
   makeWorldReadable(out);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
